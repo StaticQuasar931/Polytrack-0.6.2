@@ -165,5 +165,54 @@
         window.addEventListener('sq-preferences-changed', syncLobbyWidgets);
       })();
     </script>
+
+    <style>
+      #pt-version-notice { box-sizing: border-box; width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; border: 2px solid #7187c4; border-radius: 8px; background: #182343; color: #fff; font: 16px/1.5 sans-serif; box-shadow: 0 16px 64px #0008; }
+      #pt-version-notice::backdrop { background: #080e20cc; }
+      #pt-version-notice h2 { margin: 0 0 12px; font: bold 24px/1.25 sans-serif; }
+      #pt-version-notice p { margin: 0 0 18px; }
+      #pt-version-notice label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+      #pt-version-notice input { width: 20px; height: 20px; flex-shrink: 0; }
+      #pt-version-notice .pt-version-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+      #pt-version-notice .pt-version-actions > * { box-sizing: border-box; flex: 1 1 175px; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 14px; border: 1px solid #a9bbec; border-radius: 4px; background: #30477e; color: white; font: bold 16px/1.4 sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+      #pt-version-notice .pt-version-actions a { background: #245dac; }
+      #pt-version-notice .pt-version-actions > *:hover { background: #3f66ac; }
+      #pt-version-notice :focus-visible { outline: 3px solid #ffe58b; outline-offset: 3px; }
+      #pt-version-notice .pt-version-status { color: #ffe58b; margin: 8px 0 0; font-size: 14px; }
+    </style>
+    <dialog id="pt-version-notice" aria-labelledby="pt-version-title" aria-describedby="pt-version-description">
+      <h2 id="pt-version-title">There is a new version of PolyTrack Ranked</h2>
+      <p id="pt-version-description">PolyTrack 0.6.3 Ranked is available. This old version (0.6.2) will no longer be updated, and some features may not work anymore.</p>
+      <label><input id="pt-version-hide" type="checkbox">Don't show again</label>
+      <p class="pt-version-status" role="status" hidden></p>
+      <div class="pt-version-actions">
+        <a href="https://staticquasar931.github.io/PolyTrack-0.6.3-Ranked/" target="_blank" rel="noopener noreferrer">Open new version<span class="pt-version-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"> in a new tab</span></a>
+        <button type="button" autofocus>Continue playing</button>
+      </div>
+    </dialog>
+    <script>
+      (() => {
+        const notice = document.getElementById('pt-version-notice');
+        const checkbox = document.getElementById('pt-version-hide');
+        const key = 'polytrack-062-hide-upgrade-notice';
+        try { if (localStorage.getItem(key) === '1') return; } catch (_) {}
+        checkbox.addEventListener('change', () => {
+          try {
+            if (checkbox.checked) localStorage.setItem(key, '1');
+            else localStorage.removeItem(key);
+            notice.querySelector('[role="status"]').hidden = true;
+          } catch (_) {
+            const status = notice.querySelector('[role="status"]');
+            status.textContent = 'Your browser could not save this preference. The notice may appear again.';
+            status.hidden = false;
+          }
+        });
+        notice.querySelector('button').addEventListener('click', () => notice.close());
+        // Keep dialog keyboard input from reaching the game's global shortcuts.
+        notice.addEventListener('keydown', event => event.stopPropagation());
+        notice.addEventListener('keyup', event => event.stopPropagation());
+        notice.showModal();
+      })();
+    </script>
   </body>
 </html>
